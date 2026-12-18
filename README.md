@@ -35,6 +35,32 @@ The tests use mocked browser APIs. Lint checks the extension package and may rep
 - If you enable clipboard auto-paste, opening the prompt workspace without a selection can read the clipboard. Saved-history Markdown is filtered before rendering, but external images can still make network requests.
 - The manifest lists provider and GitHub host access and a general page-extraction content script. Settings can contact GitHub to check the upstream version. See [Privacy and data handling](PRIVACY.md) for details.
 
+## Directory Structure
+
+```text
+Insidebar-AI/
+├── manifest.json       # Chrome / Edge Manifest V3 extension definition
+├── background/         # Extension service worker (service-worker.js)
+├── content-scripts/    # Provider-specific extractors, Enter-key & text injection scripts
+├── sidebar/            # Side panel UI (sidebar.html, sidebar.js, sidebar.css, marked.min.js)
+├── options/            # Settings & import/export UI (options.html, options.js, options.css)
+├── modules/            # Core logic: providers, prompt/history managers, i18n, theme, URL validation
+├── data/               # Built-in prompt libraries and version metadata
+├── rules/              # Declarative Net Request header rules (bypass-headers.json)
+├── libs/               # Vendored Readability.js for page content extraction
+├── _locales/           # 10-language extension localization bundles
+├── icons/              # Extension, provider, and UI icons
+├── tools/              # Prompt library transformation script
+├── tests/              # Vitest regression & security test suites
+├── Screenshots/        # Extension preview screenshots
+├── vitest.config.js    # Vitest test configuration
+├── package.json        # Lint, test, and web-ext packaging scripts
+├── PRIVACY.md          # Privacy and data-handling notice
+├── SECURITY.md         # Security reporting policy
+├── CHANGELOG.md        # Release changelog
+└── LICENSE             # MIT License
+```
+
 ## Repository map
 
 | Path | Purpose |
@@ -49,5 +75,7 @@ The tests use mocked browser APIs. Lint checks the extension package and may rep
 - Settings imports skip a matching prompt or conversation and keep the existing record. A prompt matches by title, ignoring case and surrounding whitespace. If several local prompts share a title, the oldest is the match. A conversation matches by title plus a timestamp within one minute. Imported IDs and internal overwrite controls do not select local records.
 - The programmatic overwrite strategy, not offered in Settings, replaces a matching record’s imported fields without changing its local ID. It preserves local favorites, plus prompt use count, last-used time and creation time. Both strategies add unmatched rows and leave records absent from the file alone. Within one import, a later row with the same prompt title replaces the earlier row under overwrite and is skipped under skip.
 - History search accepts multiple providers and tolerates partial names, case differences and minor spelling differences. Search applies provider filters after scanning saved conversations. Original-conversation links accept HTTP(S) only.
+
+## License & Attribution
 
 See [CHANGELOG.md](CHANGELOG.md). Report sensitive issues privately using [SECURITY.md](SECURITY.md). The repository is maintained by [Tony Sheng](https://github.com/shengdabai) and based on [Xiaolai’s InsideBar AI](https://github.com/xiaolai/insidebar-ai). Licensed under the [MIT License](LICENSE).
