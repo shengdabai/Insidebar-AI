@@ -6,9 +6,6 @@
   <title>insidebar.ai</title>
   <link rel="stylesheet" href="sidebar.css">
 
-  <!-- Material Symbols font -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
-
   <!-- DNS prefetch and preconnect for faster loading -->
   <link rel="dns-prefetch" href="https://chatgpt.com">
   <link rel="dns-prefetch" href="https://claude.ai">
@@ -61,14 +58,14 @@
         </div>
         <div class="filter-row-bottom">
           <div id="provider-filter-wrapper">
-            <button id="provider-filter-btn" data-i18n-title="tooltipFilterProvider" title="Filter by provider"><span class="material-symbols-outlined">filter_alt</span></button>
+            <button id="provider-filter-btn" data-i18n-title="tooltipFilterProvider" title="Filter by provider"><span class="material-symbols-outlined" data-icon="filter_alt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span></button>
             <div id="provider-popup" class="provider-popup" style="display: none;">
               <div class="provider-popup-item" data-value="" data-i18n="labelAllProviders">All Providers</div>
               <!-- Providers will be dynamically populated here -->
             </div>
           </div>
-          <button id="history-show-search-tips" data-i18n-title="tooltipShowSearchTips" title="Show search tips"><span class="material-symbols-outlined">help</span></button>
-          <button id="history-show-favorites" data-i18n-title="tooltipShowFavorites" title="Show favorites only"><span class="material-symbols-outlined">star</span></button>
+          <button id="history-show-search-tips" data-i18n-title="tooltipShowSearchTips" title="Show search tips"><span class="material-symbols-outlined" data-icon="help" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></button>
+          <button id="history-show-favorites" data-i18n-title="tooltipShowFavorites" title="Show favorites only"><span class="material-symbols-outlined" data-icon="star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span></button>
         </div>
       </div>
 
@@ -81,7 +78,7 @@
         <div class="modal-content">
           <div class="modal-header">
             <h3 data-i18n="btnSave">Save Conversation</h3>
-            <button class="close-btn" data-i18n-title="btnClose" id="close-save-conversation"><span class="material-symbols-outlined">close</span></button>
+            <button class="close-btn" data-i18n-title="btnClose" id="close-save-conversation"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
           </div>
           <div class="modal-body">
             <input type="text" id="conversation-title-input" placeholder="Conversation title (auto-generated from content)" />
@@ -95,8 +92,8 @@
             </label>
           </div>
           <div class="modal-footer">
-            <button id="cancel-save-conversation-btn" class="secondary" data-i18n-title="btnCancel" title="Cancel"><span class="material-symbols-outlined">close</span></button>
-            <button id="save-conversation-submit-btn" class="primary" data-i18n-title="btnSave" title="Save"><span class="material-symbols-outlined">check</span></button>
+            <button id="cancel-save-conversation-btn" class="secondary" data-i18n-title="btnCancel" title="Cancel"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
+            <button id="save-conversation-submit-btn" class="primary" data-i18n-title="btnSave" title="Save"><span class="material-symbols-outlined" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span></button>
           </div>
         </div>
       </div>
@@ -107,9 +104,9 @@
           <div class="modal-header">
             <h3 id="view-conversation-title">Conversation</h3>
             <div class="modal-header-actions">
-              <button id="copy-conversation-btn" class="header-action-btn" data-i18n-title="tooltipCopyContent" title="Copy content"><span class="material-symbols-outlined" style="font-size: 20px;">content_copy</span></button>
-              <button id="delete-conversation-from-view-btn" class="header-action-btn" data-i18n-title="btnDelete" title="Delete"><span class="material-symbols-outlined" style="font-size: 20px;">delete</span></button>
-              <button class="close-btn" data-i18n-title="btnClose" id="close-view-conversation"><span class="material-symbols-outlined">close</span></button>
+              <button id="copy-conversation-btn" class="header-action-btn" data-i18n-title="tooltipCopyContent" title="Copy content"><span class="material-symbols-outlined" data-icon="content_copy" style="font-size: 20px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button>
+              <button id="delete-conversation-from-view-btn" class="header-action-btn" data-i18n-title="btnDelete" title="Delete"><span class="material-symbols-outlined" data-icon="delete" style="font-size: 20px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span></button>
+              <button class="close-btn" data-i18n-title="btnClose" id="close-view-conversation"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
             </div>
           </div>
           <div class="modal-body">
@@ -136,9 +133,9 @@
         <textarea id="prompt-workspace-text" placeholder="Selected text will appear here..."></textarea>
         <div class="workspace-actions">
           <div class="workspace-actions-left">
-            <button id="workspace-save-btn" data-i18n-title="tooltipSaveNew" title="Save as new prompt"><span class="material-symbols-outlined">add_2</span></button>
-            <button id="workspace-copy-btn" data-i18n-title="tooltipCopyClipboard" title="Copy to clipboard"><span class="material-symbols-outlined">content_copy</span></button>
-            <button id="workspace-clear-btn" data-i18n-title="tooltipClear" title="Clear"><span class="material-symbols-outlined">close</span></button>
+            <button id="workspace-save-btn" data-i18n-title="tooltipSaveNew" title="Save as new prompt"><span class="material-symbols-outlined" data-icon="add_2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button>
+            <button id="workspace-copy-btn" data-i18n-title="tooltipCopyClipboard" title="Copy to clipboard"><span class="material-symbols-outlined" data-icon="content_copy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button>
+            <button id="workspace-clear-btn" data-i18n-title="tooltipClear" title="Clear"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
           </div>
           <div class="workspace-actions-right">
             <div id="workspace-provider-wrapper">
@@ -149,7 +146,7 @@
                 <!-- Providers will be dynamically populated here -->
               </div>
             </div>
-            <button id="workspace-send-btn" data-i18n-title="tooltipSendProvider" title="Send to selected provider"><span class="material-symbols-outlined">keyboard_return</span></button>
+            <button id="workspace-send-btn" data-i18n-title="tooltipSendProvider" title="Send to selected provider"><span class="material-symbols-outlined" data-icon="keyboard_return" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></span></button>
           </div>
         </div>
       </div>
@@ -164,19 +161,19 @@
         </div>
         <div class="filter-row-bottom">
           <div id="category-filter-wrapper">
-            <button id="category-filter-btn" data-i18n-title="tooltipFilterCategory" title="Filter by category"><span class="material-symbols-outlined">category</span></button>
+            <button id="category-filter-btn" data-i18n-title="tooltipFilterCategory" title="Filter by category"><span class="material-symbols-outlined" data-icon="category" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span></button>
             <div id="category-popup" class="category-popup" style="display: none;">
               <div class="category-popup-item" data-value="" data-i18n="labelAllCategories">All Categories</div>
               <!-- Categories will be dynamically populated here -->
             </div>
           </div>
           <div id="sort-buttons">
-            <button class="sort-btn active" data-sort="recent" data-i18n-title="tooltipRecentlyUsed" title="Recently Used"><span class="material-symbols-outlined">schedule</span></button>
-            <button class="sort-btn" data-sort="most-used" data-i18n-title="tooltipMostUsed" title="Most Used"><span class="material-symbols-outlined">numbers</span></button>
-            <button class="sort-btn sort-toggle" data-sort="alphabetical" data-alt-sort="reverse-alphabetical" data-i18n-title="tooltipAlphabetical" title="A-Z"><span class="material-symbols-outlined">sort_by_alpha</span></button>
-            <button class="sort-btn sort-toggle" data-sort="newest" data-alt-sort="oldest" data-i18n-title="tooltipNewestFirst" title="Newest First"><span class="material-symbols-outlined">new_releases</span></button>
+            <button class="sort-btn active" data-sort="recent" data-i18n-title="tooltipRecentlyUsed" title="Recently Used"><span class="material-symbols-outlined" data-icon="schedule" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></button>
+            <button class="sort-btn" data-sort="most-used" data-i18n-title="tooltipMostUsed" title="Most Used"><span class="material-symbols-outlined" data-icon="numbers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span></button>
+            <button class="sort-btn sort-toggle" data-sort="alphabetical" data-alt-sort="reverse-alphabetical" data-i18n-title="tooltipAlphabetical" title="A-Z"><span class="material-symbols-outlined" data-icon="sort_by_alpha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16l4 4 4-4"/><path d="M7 20V4"/><path d="M15 4h5l-5 6h5"/><path d="M15 20l2.5-6 2.5 6"/><path d="M16 18h3"/></svg></span></button>
+            <button class="sort-btn sort-toggle" data-sort="newest" data-alt-sort="oldest" data-i18n-title="tooltipNewestFirst" title="Newest First"><span class="material-symbols-outlined" data-icon="new_releases" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 14.9 5.3 19.3 4.7 18.7 9.1 22 12 18.7 14.9 19.3 19.3 14.9 18.7 12 22 9.1 18.7 4.7 19.3 5.3 14.9 2 12 5.3 9.1 4.7 4.7 9.1 5.3 12 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></button>
           </div>
-          <button id="show-favorites" data-i18n-title="tooltipShowFavorites" title="Show favorites only"><span class="material-symbols-outlined">star</span></button>
+          <button id="show-favorites" data-i18n-title="tooltipShowFavorites" title="Show favorites only"><span class="material-symbols-outlined" data-icon="star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span></button>
         </div>
       </div>
 
@@ -185,7 +182,7 @@
         <div class="quick-access-section">
           <div class="quick-access-header">
             <span class="quick-access-title" data-i18n="labelRecentlyUsed">Recently Used</span>
-            <button class="quick-access-toggle" id="toggle-recent" data-i18n-title="tooltipToggleSection" title="Toggle section"><span class="material-symbols-outlined">remove</span></button>
+            <button class="quick-access-toggle" id="toggle-recent" data-i18n-title="tooltipToggleSection" title="Toggle section"><span class="material-symbols-outlined" data-icon="remove" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button>
           </div>
           <div class="quick-access-items" id="recent-prompts-list">
             <!-- Recently used prompts will be rendered here -->
@@ -195,7 +192,7 @@
         <div class="quick-access-section">
           <div class="quick-access-header">
             <span class="quick-access-title" data-i18n="labelTopFavorites">Top Favorites</span>
-            <button class="quick-access-toggle" id="toggle-favorites" data-i18n-title="tooltipToggleSection" title="Toggle section"><span class="material-symbols-outlined">remove</span></button>
+            <button class="quick-access-toggle" id="toggle-favorites" data-i18n-title="tooltipToggleSection" title="Toggle section"><span class="material-symbols-outlined" data-icon="remove" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button>
           </div>
           <div class="quick-access-items" id="top-favorites-list">
             <!-- Top favorites will be rendered here -->
@@ -213,7 +210,7 @@
         <div class="modal-content">
           <div class="modal-header">
             <h3 id="editor-title">New Prompt</h3>
-            <button class="close-btn" data-i18n-title="btnClose" id="close-editor"><span class="material-symbols-outlined">close</span></button>
+            <button class="close-btn" data-i18n-title="btnClose" id="close-editor"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
           </div>
           <div class="modal-body">
             <input type="text" id="prompt-title-input" placeholder="Prompt title" />
@@ -226,8 +223,8 @@
             </label>
           </div>
           <div class="modal-footer">
-            <button id="cancel-edit-btn" class="secondary" data-i18n-title="btnCancel" title="Cancel"><span class="material-symbols-outlined">close</span></button>
-            <button id="save-prompt-btn" class="primary" data-i18n-title="btnSave" title="Save"><span class="material-symbols-outlined">check</span></button>
+            <button id="cancel-edit-btn" class="secondary" data-i18n-title="btnCancel" title="Cancel"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
+            <button id="save-prompt-btn" class="primary" data-i18n-title="btnSave" title="Save"><span class="material-symbols-outlined" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span></button>
           </div>
         </div>
       </div>
@@ -237,7 +234,7 @@
         <div class="modal-content">
           <div class="modal-header">
             <h3>Insert text to Prompt Workspace Area</h3>
-            <button class="close-btn" data-i18n-title="btnClose" id="close-insert-modal"><span class="material-symbols-outlined">close</span></button>
+            <button class="close-btn" data-i18n-title="btnClose" id="close-insert-modal"><span class="material-symbols-outlined" data-icon="close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
           </div>
           <div class="modal-body">
             <div class="insert-prompt-preview" id="insert-prompt-preview">
@@ -246,9 +243,9 @@
             <p class="modal-description">Choose how to insert this prompt: at the beginning, at the end, or replace the existing text entirely?</p>
           </div>
           <div class="modal-footer">
-            <button id="insert-beginning-btn" class="primary" data-i18n-title="tooltipInsertBeginning" title="Insert at beginning"><span class="material-symbols-outlined">vertical_align_top</span></button>
-            <button id="insert-end-btn" class="primary" data-i18n-title="tooltipInsertEnd" title="Insert at end"><span class="material-symbols-outlined">vertical_align_bottom</span></button>
-            <button id="replace-workspace-btn" class="secondary" data-i18n-title="tooltipReplaceAll" title="Replace all"><span class="material-symbols-outlined">sync</span></button>
+            <button id="insert-beginning-btn" class="primary" data-i18n-title="tooltipInsertBeginning" title="Insert at beginning"><span class="material-symbols-outlined" data-icon="vertical_align_top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="4" x2="20" y2="4"/><polyline points="8 12 12 8 16 12"/><line x1="12" y1="8" x2="12" y2="20"/></svg></span></button>
+            <button id="insert-end-btn" class="primary" data-i18n-title="tooltipInsertEnd" title="Insert at end"><span class="material-symbols-outlined" data-icon="vertical_align_bottom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="20" x2="20" y2="20"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="4" x2="12" y2="16"/></svg></span></button>
+            <button id="replace-workspace-btn" class="secondary" data-i18n-title="tooltipReplaceAll" title="Replace all"><span class="material-symbols-outlined" data-icon="sync" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg></span></button>
           </div>
         </div>
       </div>

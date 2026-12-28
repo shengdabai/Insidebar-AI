@@ -1,5 +1,6 @@
 import { PROVIDERS, getProviderById, getProviderByIdWithSettings, getEnabledProviders } from '../modules/providers.js';
-import { escapeHtml, sanitizeHtml, renderExternalLink } from '../modules/html-utils.js';
+import { createExternalLinkElement, sanitizeToFragment } from '../modules/html-utils.js';
+import { createIcon, setIcon } from '../modules/icons.js';
 import { applyTheme } from '../modules/theme-manager.js';
 import { installHeaderRules } from '../modules/header-rules.js';
 import { t, translatePage, initializeLanguage } from '../modules/i18n.js';
@@ -126,7 +127,7 @@ async function renderProviderTabs() {
   const tabsContainer = document.getElementById('provider-tabs');
   const useDarkIcons = isDarkTheme();
 
-  tabsContainer.innerHTML = '';
+  tabsContainer.replaceChildren();
 
   // Add provider tabs
   enabledProviders.forEach(provider => {
@@ -530,15 +531,26 @@ function setupPromptLibrary() {
   // Search functionality
   const searchInput = document.getElementById('prompt-search');
   let searchTimeout;
+  const runPromptSearch = (rawValue) => {
+    if (rawValue.trim()) {
+      filterPrompts('search', rawValue);
+    } else {
+      renderPromptList();
+    }
+  };
   searchInput.addEventListener('input', (e) => {
+    if (e.isComposing) return;
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-      if (e.target.value.trim()) {
-        filterPrompts('search', e.target.value);
-      } else {
-        renderPromptList();
-      }
+      runPromptSearch(e.target.value);
     }, 300);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') {
+      clearTimeout(searchTimeout);
+      runPromptSearch(e.target.value);
+    }
   });
 
   // Category filter button
@@ -609,7 +621,7 @@ function setupPromptLibrary() {
           // Update icon and title
           const iconSpan = btn.querySelector('.material-symbols-outlined');
           if (iconSpan) {
-            iconSpan.textContent = sortConfig[altSort].icon;
+            setIcon(iconSpan, sortConfig[altSort].icon);
           }
           btn.title = sortConfig[altSort].title;
 
@@ -794,13 +806,17 @@ async function renderPromptList(prompts = null) {
   }
 
   if (prompts.length === 0) {
-    listContainer.innerHTML = `
-      <div class="prompt-list-empty">
-        <p aria-hidden="true"><span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.5;">description</span></p>
-        <p>No prompts yet</p>
-        <p>Click "+ New" to create your first prompt</p>
-      </div>
-    `;
+    const empty = document.createElement('div');
+    empty.className = 'prompt-list-empty';
+    const iconP = document.createElement('p');
+    iconP.setAttribute('aria-hidden', 'true');
+    iconP.appendChild(createIcon('description', { fontSize: '48px', opacity: '0.5' }));
+    const p1 = document.createElement('p');
+    p1.textContent = 'No prompts yet';
+    const p2 = document.createElement('p');
+    p2.textContent = 'Click "+ New" to create your first prompt';
+    empty.append(iconP, p1, p2);
+    listContainer.replaceChildren(empty);
     return;
   }
 
@@ -832,78 +848,84 @@ async function renderPromptList(prompts = null) {
     }
   });
 
-  listContainer.innerHTML = prompts.map(prompt => `
-    <div class="prompt-item" data-prompt-id="${prompt.id}">
-      <div class="prompt-item-header">
-        <h4 class="prompt-item-title">${escapeHtml(prompt.title)}</h4>
-        <div class="prompt-item-actions">
-          <button class="favorite-btn" data-id="${prompt.id}" title="Toggle favorite">
-            <span class="material-symbols-outlined ${prompt.isFavorite ? 'filled' : ''}">star</span>
-          </button>
-          <button class="insert-btn" data-id="${prompt.id}" title="Insert to workspace"><span class="material-symbols-outlined">input_circle</span></button>
-          <button class="copy-btn" data-id="${prompt.id}" title="Copy to clipboard"><span class="material-symbols-outlined">content_copy</span></button>
-          <button class="edit-btn" data-id="${prompt.id}" title="Edit"><span class="material-symbols-outlined">edit</span></button>
-          <button class="delete-btn" data-id="${prompt.id}" title="Delete"><span class="material-symbols-outlined">delete</span></button>
-        </div>
-      </div>
-      <div class="prompt-item-content">${escapeHtml(prompt.content)}</div>
-      <div class="prompt-item-meta">
-        <span class="prompt-item-category">${escapeHtml(prompt.category)}</span>
-        ${prompt.tags.length > 0 ? `
-          <div class="prompt-item-tags">
-            ${prompt.tags.map(tag => `<span class="prompt-item-tag">${escapeHtml(tag)}</span>`).join('')}
-          </div>
-        ` : ''}
-        ${prompt.useCount > 0 ? `<span>Used ${prompt.useCount}×</span>` : ''}
-      </div>
-    </div>
-  `).join('');
+  const fragment = document.createDocumentFragment();
+  prompts.forEach(prompt => {
+    const item = document.createElement('div');
+    item.className = 'prompt-item';
+    item.dataset.promptId = String(prompt.id);
 
-  // Add event listeners
-  listContainer.querySelectorAll('.prompt-item').forEach(item => {
-    const id = parseInt(item.dataset.promptId);
+    const header = document.createElement('div');
+    header.className = 'prompt-item-header';
 
-    // Click on item to use prompt
+    const titleEl = document.createElement('h4');
+    titleEl.className = 'prompt-item-title';
+    titleEl.textContent = prompt.title;
+
+    const actions = document.createElement('div');
+    actions.className = 'prompt-item-actions';
+
+    const makeActionBtn = (className, title, iconName, filled, handler) => {
+      const btn = document.createElement('button');
+      btn.className = className;
+      btn.dataset.id = String(prompt.id);
+      btn.title = title;
+      btn.appendChild(createIcon(iconName, { filled }));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handler(prompt.id);
+      });
+      return btn;
+    };
+
+    actions.append(
+      makeActionBtn('favorite-btn', 'Toggle favorite', 'star', Boolean(prompt.isFavorite), togglePromptFavorite),
+      makeActionBtn('insert-btn', 'Insert to workspace', 'input_circle', false, openInsertPromptModal),
+      makeActionBtn('copy-btn', 'Copy to clipboard', 'content_copy', false, copyPromptToClipboard),
+      makeActionBtn('edit-btn', 'Edit', 'edit', false, openPromptEditor),
+      makeActionBtn('delete-btn', 'Delete', 'delete', false, deletePromptWithConfirm)
+    );
+
+    header.append(titleEl, actions);
+
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'prompt-item-content';
+    contentDiv.textContent = prompt.content;
+
+    const meta = document.createElement('div');
+    meta.className = 'prompt-item-meta';
+
+    const categorySpan = document.createElement('span');
+    categorySpan.className = 'prompt-item-category';
+    categorySpan.textContent = prompt.category;
+    meta.appendChild(categorySpan);
+
+    if (prompt.tags.length > 0) {
+      const tagsDiv = document.createElement('div');
+      tagsDiv.className = 'prompt-item-tags';
+      prompt.tags.forEach(tag => {
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'prompt-item-tag';
+        tagSpan.textContent = tag;
+        tagsDiv.appendChild(tagSpan);
+      });
+      meta.appendChild(tagsDiv);
+    }
+
+    if (prompt.useCount > 0) {
+      const usageSpan = document.createElement('span');
+      usageSpan.textContent = `Used ${prompt.useCount}×`;
+      meta.appendChild(usageSpan);
+    }
+
+    item.append(header, contentDiv, meta);
     item.addEventListener('click', async (e) => {
       if (e.target.closest('button')) return; // Don't trigger on button clicks
-      await usePrompt(id);
+      await usePrompt(prompt.id);
     });
+    fragment.appendChild(item);
   });
 
-  listContainer.querySelectorAll('.favorite-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      await togglePromptFavorite(parseInt(btn.dataset.id));
-    });
-  });
-
-  listContainer.querySelectorAll('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      await copyPromptToClipboard(parseInt(btn.dataset.id));
-    });
-  });
-
-  listContainer.querySelectorAll('.insert-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openInsertPromptModal(parseInt(btn.dataset.id));
-    });
-  });
-
-  listContainer.querySelectorAll('.edit-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openPromptEditor(parseInt(btn.dataset.id));
-    });
-  });
-
-  listContainer.querySelectorAll('.delete-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      await deletePromptWithConfirm(parseInt(btn.dataset.id));
-    });
-  });
+  listContainer.replaceChildren(fragment);
 }
 
 async function filterPrompts(filterType, value) {
@@ -923,9 +945,23 @@ async function filterPrompts(filterType, value) {
 async function updateCategoryFilter() {
   const categories = await getAllCategories();
   const popup = document.getElementById('category-popup');
+  const fragment = document.createDocumentFragment();
 
-  popup.innerHTML = '<div class="category-popup-item selected" data-value="">All Categories</div>' +
-    categories.map(cat => `<div class="category-popup-item" data-value="${escapeHtml(cat)}">${escapeHtml(cat)}</div>`).join('');
+  const allItem = document.createElement('div');
+  allItem.className = 'category-popup-item selected';
+  allItem.dataset.value = '';
+  allItem.textContent = 'All Categories';
+  fragment.appendChild(allItem);
+
+  categories.forEach(cat => {
+    const item = document.createElement('div');
+    item.className = 'category-popup-item';
+    item.dataset.value = cat;
+    item.textContent = cat;
+    fragment.appendChild(item);
+  });
+
+  popup.replaceChildren(fragment);
 }
 
 function openPromptEditor(promptId = null) {
@@ -1181,35 +1217,56 @@ function renderQuickAccessSection(containerId, prompts, emptyMessage) {
   const container = document.getElementById(containerId);
 
   if (prompts.length === 0) {
-    container.innerHTML = `<div class="quick-access-empty">No ${emptyMessage} prompts yet</div>`;
+    const empty = document.createElement('div');
+    empty.className = 'quick-access-empty';
+    empty.textContent = `No ${emptyMessage} prompts yet`;
+    container.replaceChildren(empty);
     return;
   }
 
-  container.innerHTML = prompts.map(prompt => {
+  const fragment = document.createDocumentFragment();
+  prompts.forEach(prompt => {
     const lastUsedText = prompt.lastUsed
       ? formatRelativeTime(prompt.lastUsed)
       : '';
 
-    return `
-      <div class="quick-access-item" data-prompt-id="${prompt.id}">
-        <div class="quick-access-item-title">${escapeHtml(prompt.title)}</div>
-        <div class="quick-access-item-content">${escapeHtml(prompt.content)}</div>
-        <div class="quick-access-item-meta">
-          ${prompt.useCount > 0 ? `<span>Used ${prompt.useCount}×</span>` : ''}
-          ${lastUsedText ? `<span>${lastUsedText}</span>` : ''}
-          ${prompt.isFavorite ? '<span class="material-symbols-outlined filled" style="font-size: 14px;">star</span>' : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+    const item = document.createElement('div');
+    item.className = 'quick-access-item';
+    item.dataset.promptId = String(prompt.id);
 
-  // Add click listeners
-  container.querySelectorAll('.quick-access-item').forEach(item => {
-    const promptId = parseInt(item.dataset.promptId);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'quick-access-item-title';
+    titleEl.textContent = prompt.title;
+
+    const contentEl = document.createElement('div');
+    contentEl.className = 'quick-access-item-content';
+    contentEl.textContent = prompt.content;
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'quick-access-item-meta';
+
+    if (prompt.useCount > 0) {
+      const countSpan = document.createElement('span');
+      countSpan.textContent = `Used ${prompt.useCount}×`;
+      metaEl.appendChild(countSpan);
+    }
+    if (lastUsedText) {
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = lastUsedText;
+      metaEl.appendChild(timeSpan);
+    }
+    if (prompt.isFavorite) {
+      metaEl.appendChild(createIcon('star', { filled: true, fontSize: '14px' }));
+    }
+
+    item.append(titleEl, contentEl, metaEl);
     item.addEventListener('click', () => {
-      openInsertPromptModal(promptId);
+      openInsertPromptModal(prompt.id);
     });
+    fragment.appendChild(item);
   });
+
+  container.replaceChildren(fragment);
 }
 
 function toggleQuickAccessSection(section) {
@@ -1221,10 +1278,10 @@ function toggleQuickAccessSection(section) {
 
   list.classList.toggle('collapsed');
 
-  // Update Material Symbols icon
+  // Update inline SVG icon
   const iconSpan = toggleBtn.querySelector('.material-symbols-outlined');
   if (iconSpan) {
-    iconSpan.textContent = list.classList.contains('collapsed') ? 'add' : 'remove';
+    setIcon(iconSpan, list.classList.contains('collapsed') ? 'add' : 'remove');
   }
 }
 
@@ -1382,7 +1439,7 @@ function openBrowserShortcutSettings(browser) {
     chrome.tabs.create({ url });
   } catch (error) {
     console.warn('Unable to open shortcut settings via chrome.tabs, falling back to window.open', error);
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -1410,12 +1467,24 @@ async function updateWorkspaceProviderSelector() {
   }
 
   // Populate popup with providers
-  popup.innerHTML = enabledProviders.map(provider => `
-    <div class="workspace-provider-popup-item ${provider.id === selectedWorkspaceProvider ? 'selected' : ''}" data-provider-id="${provider.id}">
-      <img class="provider-icon-small" src="${useDarkIcons && provider.iconDark ? provider.iconDark : provider.icon}" alt="${escapeHtml(provider.name)}">
-      <span>${escapeHtml(provider.name)}</span>
-    </div>
-  `).join('');
+  const fragment = document.createDocumentFragment();
+  enabledProviders.forEach(provider => {
+    const item = document.createElement('div');
+    item.className = `workspace-provider-popup-item${provider.id === selectedWorkspaceProvider ? ' selected' : ''}`;
+    item.dataset.providerId = provider.id;
+
+    const img = document.createElement('img');
+    img.className = 'provider-icon-small';
+    img.src = useDarkIcons && provider.iconDark ? provider.iconDark : provider.icon;
+    img.alt = provider.name;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = provider.name;
+
+    item.append(img, nameSpan);
+    fragment.appendChild(item);
+  });
+  popup.replaceChildren(fragment);
 }
 
 function showWorkspaceWithText(text) {
@@ -1517,21 +1586,32 @@ function setupChatHistory() {
   // Search functionality
   const searchInput = document.getElementById('history-search');
   let searchTimeout;
+  const runHistorySearch = (rawValue) => {
+    const query = rawValue.trim();
+    currentSearchQuery = query;
+
+    if (query) {
+      filterConversations('search', query);
+      // Save to search history
+      saveSearchHistory(query);
+    } else {
+      renderConversationList();
+      hideSearchResultCount();
+    }
+  };
   searchInput.addEventListener('input', (e) => {
+    if (e.isComposing) return;
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-      const query = e.target.value.trim();
-      currentSearchQuery = query;
-
-      if (query) {
-        filterConversations('search', query);
-        // Save to search history
-        saveSearchHistory(query);
-      } else {
-        renderConversationList();
-        hideSearchResultCount();
-      }
+      runHistorySearch(e.target.value);
     }, 300);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') {
+      clearTimeout(searchTimeout);
+      runHistorySearch(e.target.value);
+    }
   });
 
   // Load search history into datalist
@@ -1659,13 +1739,17 @@ async function renderConversationList(conversations = null) {
   }
 
   if (conversations.length === 0) {
-    listContainer.innerHTML = `
-      <div class="conversation-list-empty">
-        <p><span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.5;">chat_bubble</span></p>
-        <p>No conversations yet</p>
-        <p>Click "+" to save a conversation</p>
-      </div>
-    `;
+    const empty = document.createElement('div');
+    empty.className = 'conversation-list-empty';
+    const iconP = document.createElement('p');
+    iconP.setAttribute('aria-hidden', 'true');
+    iconP.appendChild(createIcon('chat_bubble', { fontSize: '48px', opacity: '0.5' }));
+    const p1 = document.createElement('p');
+    p1.textContent = 'No conversations yet';
+    const p2 = document.createElement('p');
+    p2.textContent = 'Click "+" to save a conversation';
+    empty.append(iconP, p1, p2);
+    listContainer.replaceChildren(empty);
     return;
   }
 
@@ -1679,79 +1763,103 @@ async function renderConversationList(conversations = null) {
   // Get dark theme status
   const useDarkIcons = isDarkTheme();
 
-  listContainer.innerHTML = conversations.map(conv => {
+  const fragment = document.createDocumentFragment();
+  conversations.forEach(conv => {
     const preview = conv.content.length > 150
       ? conv.content.substring(0, 150) + '...'
       : conv.content;
     const date = new Date(conv.timestamp).toLocaleDateString();
     const time = new Date(conv.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    // Use URL field directly if available
-    const conversationUrl = conv.url;
+    const item = document.createElement('div');
+    item.className = 'conversation-item';
+    item.dataset.conversationId = String(conv.id);
 
-    // Create date/time display - make it a link if URL is available
-    const dateTimeDisplay = renderExternalLink(conversationUrl, `${date} ${time}`,
-      'conversation-item-date conversation-item-link', 'Open original conversation');
+    const header = document.createElement('div');
+    header.className = 'conversation-item-header';
 
-    // Get provider data for icon
+    const titleEl = document.createElement('h4');
+    titleEl.className = 'conversation-item-title';
+    titleEl.textContent = conv.title;
+
+    const actions = document.createElement('div');
+    actions.className = 'conversation-item-actions';
+
+    const favBtn = document.createElement('button');
+    favBtn.className = 'favorite-btn';
+    favBtn.dataset.id = String(conv.id);
+    favBtn.title = 'Toggle favorite';
+    favBtn.appendChild(createIcon('star', { filled: Boolean(conv.isFavorite) }));
+    favBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await toggleConversationFavoriteStatus(conv.id);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'delete-conversation-btn';
+    delBtn.dataset.id = String(conv.id);
+    delBtn.title = 'Delete';
+    delBtn.appendChild(createIcon('delete'));
+    delBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await deleteConversationWithConfirm(conv.id);
+    });
+
+    actions.append(favBtn, delBtn);
+    header.append(titleEl, actions);
+
+    const previewDiv = document.createElement('div');
+    previewDiv.className = 'conversation-item-preview';
+    previewDiv.textContent = preview;
+
+    const meta = document.createElement('div');
+    meta.className = 'conversation-item-meta';
+
+    const providerSpan = document.createElement('span');
+    providerSpan.className = 'conversation-item-provider';
     const provider = getProviderById(conv.provider.toLowerCase());
     const providerIconSrc = provider
       ? (useDarkIcons && provider.iconDark ? provider.iconDark : provider.icon)
       : '';
-    const providerIconHtml = providerIconSrc
-      ? `<img class="provider-icon-small" src="${providerIconSrc}" alt="${escapeHtml(conv.provider)}">`
-      : '';
+    if (providerIconSrc) {
+      const iconImg = document.createElement('img');
+      iconImg.className = 'provider-icon-small';
+      iconImg.src = providerIconSrc;
+      iconImg.alt = conv.provider;
+      providerSpan.appendChild(iconImg);
+    }
+    providerSpan.appendChild(document.createTextNode(conv.provider));
 
-    return `
-      <div class="conversation-item" data-conversation-id="${conv.id}">
-        <div class="conversation-item-header">
-          <h4 class="conversation-item-title">${escapeHtml(conv.title)}</h4>
-          <div class="conversation-item-actions">
-            <button class="favorite-btn" data-id="${conv.id}" title="Toggle favorite">
-              <span class="material-symbols-outlined ${conv.isFavorite ? 'filled' : ''}">star</span>
-            </button>
-            <button class="delete-conversation-btn" data-id="${conv.id}" title="Delete"><span class="material-symbols-outlined">delete</span></button>
-          </div>
-        </div>
-        <div class="conversation-item-preview">${escapeHtml(preview)}</div>
-        <div class="conversation-item-meta">
-          <span class="conversation-item-provider">${providerIconHtml}${escapeHtml(conv.provider)}</span>
-          ${dateTimeDisplay}
-          ${conv.tags.length > 0 ? `
-            <div class="conversation-item-tags">
-              ${conv.tags.map(tag => `<span class="conversation-item-tag">${escapeHtml(tag)}</span>`).join('')}
-            </div>
-          ` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+    const dateTimeEl = createExternalLinkElement(
+      conv.url,
+      `${date} ${time}`,
+      'conversation-item-date conversation-item-link',
+      'Open original conversation'
+    );
 
-  // Add event listeners
-  listContainer.querySelectorAll('.conversation-item').forEach(item => {
-    const id = parseInt(item.dataset.conversationId);
+    meta.append(providerSpan, dateTimeEl);
 
-    // Click on item to view full conversation
+    if (conv.tags.length > 0) {
+      const tagsDiv = document.createElement('div');
+      tagsDiv.className = 'conversation-item-tags';
+      conv.tags.forEach(tag => {
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'conversation-item-tag';
+        tagSpan.textContent = tag;
+        tagsDiv.appendChild(tagSpan);
+      });
+      meta.appendChild(tagsDiv);
+    }
+
+    item.append(header, previewDiv, meta);
     item.addEventListener('click', async (e) => {
-      // Don't trigger on button clicks or link clicks
       if (e.target.closest('button') || e.target.closest('a.conversation-item-link')) return;
-      await viewConversation(id);
+      await viewConversation(conv.id);
     });
+    fragment.appendChild(item);
   });
 
-  listContainer.querySelectorAll('.favorite-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      await toggleConversationFavoriteStatus(parseInt(btn.dataset.id));
-    });
-  });
-
-  listContainer.querySelectorAll('.delete-conversation-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      await deleteConversationWithConfirm(parseInt(btn.dataset.id));
-    });
-  });
+  listContainer.replaceChildren(fragment);
 }
 
 async function filterConversations(filterType, value) {
@@ -1777,10 +1885,22 @@ async function updateProviderFilter() {
   // Filter out DeepSeek since we don't have a reliable extractor for it
   const filterableProviders = enabledProviders.filter(p => p.id !== 'deepseek');
 
-  popup.innerHTML = '<div class="provider-popup-item selected" data-value="">All Providers</div>' +
-    filterableProviders.map(provider =>
-      `<div class="provider-popup-item" data-value="${escapeHtml(provider.id)}">${escapeHtml(provider.name)}</div>`
-    ).join('');
+  const fragment = document.createDocumentFragment();
+  const allItem = document.createElement('div');
+  allItem.className = 'provider-popup-item selected';
+  allItem.dataset.value = '';
+  allItem.textContent = 'All Providers';
+  fragment.appendChild(allItem);
+
+  filterableProviders.forEach(provider => {
+    const item = document.createElement('div');
+    item.className = 'provider-popup-item';
+    item.dataset.value = provider.id;
+    item.textContent = provider.name;
+    fragment.appendChild(item);
+  });
+
+  popup.replaceChildren(fragment);
 }
 
 function closeSaveConversationModal() {
@@ -1883,9 +2003,9 @@ async function viewConversation(id) {
         mangle: false // Don't escape email addresses
       });
 
-      // Parse and render markdown
+      // Parse and render markdown safely via DocumentFragment
       const htmlContent = marked.parse(conversation.content);
-      contentEl.innerHTML = sanitizeHtml(htmlContent);
+      contentEl.replaceChildren(sanitizeToFragment(htmlContent));
       contentEl.classList.add('markdown-content');
     } catch (error) {
       console.error('[Sidebar] Error rendering markdown:', error);
@@ -1907,35 +2027,56 @@ async function viewConversation(id) {
   const providerIconSrc = provider
     ? (useDarkIcons && provider.iconDark ? provider.iconDark : provider.icon)
     : '';
-  const providerIconHtml = providerIconSrc
-    ? `<img class="provider-icon-small" src="${providerIconSrc}" alt="${escapeHtml(conversation.provider)}">`
-    : '';
-
-  providerEl.innerHTML = `<strong>Provider:</strong> ${providerIconHtml}${escapeHtml(conversation.provider)}`;
-
-  // Use URL field directly if available
-  const conversationUrl = conversation.url;
+  const providerLabel = document.createElement('strong');
+  providerLabel.textContent = 'Provider:';
+  const providerNodes = [providerLabel, document.createTextNode(' ')];
+  if (providerIconSrc) {
+    const iconImg = document.createElement('img');
+    iconImg.className = 'provider-icon-small';
+    iconImg.src = providerIconSrc;
+    iconImg.alt = conversation.provider;
+    providerNodes.push(iconImg);
+  }
+  providerNodes.push(document.createTextNode(conversation.provider));
+  providerEl.replaceChildren(...providerNodes);
 
   // Create timestamp display - make it a link if URL is available
   const timestampEl = document.getElementById('view-conversation-timestamp');
   const date = new Date(conversation.timestamp).toLocaleString();
-  timestampEl.innerHTML = '<strong>Date:</strong> ' +
-    renderExternalLink(conversationUrl, date, 'conversation-link', 'Open original conversation');
+  const dateLabel = document.createElement('strong');
+  dateLabel.textContent = 'Date:';
+  timestampEl.replaceChildren(
+    dateLabel,
+    document.createTextNode(' '),
+    createExternalLinkElement(conversation.url, date, 'conversation-link', 'Open original conversation')
+  );
 
   const tagsEl = document.getElementById('view-conversation-tags');
   if (conversation.tags.length > 0) {
-    tagsEl.innerHTML = `<strong>Tags:</strong> ${conversation.tags.map(tag => `<span class="conversation-tag">${escapeHtml(tag)}</span>`).join(' ')}`;
+    const tagsLabel = document.createElement('strong');
+    tagsLabel.textContent = 'Tags:';
+    const tagNodes = [tagsLabel, document.createTextNode(' ')];
+    conversation.tags.forEach((tag, idx) => {
+      if (idx > 0) tagNodes.push(document.createTextNode(' '));
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'conversation-tag';
+      tagSpan.textContent = tag;
+      tagNodes.push(tagSpan);
+    });
+    tagsEl.replaceChildren(...tagNodes);
   } else {
-    tagsEl.innerHTML = '';
+    tagsEl.replaceChildren();
   }
 
   // Hide notes section if it only contains the "Extracted from:" URL
   const notesEl = document.getElementById('view-conversation-notes');
   if (conversation.notes && !conversation.notes.startsWith('Extracted from: ')) {
-    notesEl.innerHTML = `<strong>Notes:</strong> ${escapeHtml(conversation.notes)}`;
+    const notesLabel = document.createElement('strong');
+    notesLabel.textContent = 'Notes:';
+    notesEl.replaceChildren(notesLabel, document.createTextNode(` ${conversation.notes}`));
     notesEl.style.display = 'block';
   } else {
-    notesEl.innerHTML = '';
+    notesEl.replaceChildren();
     notesEl.style.display = 'none';
   }
 
@@ -2067,9 +2208,13 @@ function loadSearchHistory() {
 
     if (!datalist) return;
 
-    datalist.innerHTML = history.map(query =>
-      `<option value="${escapeHtml(query)}">`
-    ).join('');
+    const fragment = document.createDocumentFragment();
+    history.forEach(query => {
+      const option = document.createElement('option');
+      option.value = query;
+      fragment.appendChild(option);
+    });
+    datalist.replaceChildren(fragment);
   } catch (error) {
     console.error('Error loading search history:', error);
   }

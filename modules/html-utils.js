@@ -12,6 +12,33 @@ export function renderExternalLink(url, label, className = '', title = '') {
 }
 
 /**
+ * DOM-node counterpart to renderExternalLink for safe, innerHTML-free rendering.
+ * @param {string} url
+ * @param {string} label
+ * @param {string} [className='']
+ * @param {string} [title='']
+ * @param {Document} [doc=document]
+ * @returns {HTMLAnchorElement|HTMLSpanElement}
+ */
+export function createExternalLinkElement(url, label, className = '', title = '', doc = document) {
+  const href = sanitizeUrl(url);
+  if (href) {
+    const a = doc.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (className) a.className = className;
+    if (title) a.title = title;
+    a.textContent = label == null ? '' : String(label);
+    return a;
+  }
+  const span = doc.createElement('span');
+  if (className) span.className = className;
+  span.textContent = label == null ? '' : String(label);
+  return span;
+}
+
+/**
  * Escapes HTML text and quoted attribute values to prevent markup injection.
  * URL protocols and unquoted attributes require separate validation.
  * @param {string} text - Text to escape
@@ -88,23 +115,28 @@ export function renderList(items, templateFn, separator = '') {
   return items.map(templateFn).join(separator);
 }
 
-// Render saved Markdown as inert document content, with a small attribute allowlist.
-export function sanitizeHtml(html) {
-  const temp = document.createElement('template');
-  temp.innerHTML = html;
-  const allowedTags = new Set([
-    'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote',
-    'ul', 'ol', 'li', 'pre', 'code', 'strong', 'em', 'b', 'i', 's', 'del',
-    'a', 'img', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
-    'div', 'span', 'details', 'summary', 'sup', 'sub', 'kbd', 'input',
-  ]);
-  temp.content.querySelectorAll(
+const ALLOWED_SANITIZE_TAGS = new Set([
+  'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote',
+  'ul', 'ol', 'li', 'pre', 'code', 'strong', 'em', 'b', 'i', 's', 'del',
+  'a', 'img', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+  'div', 'span', 'details', 'summary', 'sup', 'sub', 'kbd', 'input',
+]);
+
+function parseAndSanitizeBody(rawHtml) {
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(String(rawHtml ?? ''), 'text/html');
+  const body = parsed.body;
+  if (!body) {
+    return parsed.createElement('body');
+  }
+
+  body.querySelectorAll(
     'script, style, iframe, object, embed, form, meta, link, base, svg, math, template'
   ).forEach(el => el.remove());
 
-  temp.content.querySelectorAll('*').forEach(el => {
+  body.querySelectorAll('*').forEach(el => {
     const tag = el.localName;
-    if (!allowedTags.has(tag) || (tag === 'input' && el.getAttribute('type') !== 'checkbox')) {
+    if (!ALLOWED_SANITIZE_TAGS.has(tag) || (tag === 'input' && el.getAttribute('type') !== 'checkbox')) {
       el.replaceWith(...el.childNodes);
       return;
     }
@@ -146,5 +178,26 @@ export function sanitizeHtml(html) {
     }
     if (tag === 'ol' && /^-?\d+$/.test(attributes.start || '')) el.setAttribute('start', attributes.start);
   });
-  return temp.innerHTML;
+
+  return body;
+}
+
+// Render saved Markdown as inert document content, with a small attribute allowlist.
+export function sanitizeHtml(html) {
+  return parseAndSanitizeBody(html).innerHTML;
+}
+
+/**
+ * Parse and sanitize an HTML string directly into a DocumentFragment without assigning innerHTML.
+ * @param {string} rawHtml
+ * @param {Document} [doc=document]
+ * @returns {DocumentFragment}
+ */
+export function sanitizeToFragment(rawHtml, doc = document) {
+  const body = parseAndSanitizeBody(rawHtml);
+  const fragment = doc.createDocumentFragment();
+  Array.from(body.childNodes).forEach(node => {
+    fragment.appendChild(doc.importNode(node, true));
+  });
+  return fragment;
 }

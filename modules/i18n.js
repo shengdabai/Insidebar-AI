@@ -1,6 +1,6 @@
 // T074: Internationalization (i18n) utility module
 // Provides helper functions for Chrome i18n API
-import { escapeHtml } from './html-utils.js';
+import { escapeHtml, sanitizeToFragment } from './html-utils.js';
 
 // Translation cache for custom language override
 let translationCache = null;
@@ -127,7 +127,7 @@ export function translatePage(root = document) {
   root.querySelectorAll('[data-i18n-html]').forEach(element => {
     const key = element.getAttribute('data-i18n-html');
     if (key) {
-      element.innerHTML = t(key);
+      element.replaceChildren(sanitizeToFragment(t(key), element.ownerDocument || document));
     }
   });
 

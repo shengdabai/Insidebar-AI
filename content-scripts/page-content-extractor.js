@@ -94,12 +94,11 @@
    * @returns {string} Markdown-formatted text
    */
   function htmlToMarkdown(html) {
-    // Create temporary element
-    const temp = document.createElement('div');
-    temp.innerHTML = html;
+    // Parse into an inert document without executing markup or firing subresource requests
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
 
-    // Process element recursively
-    return processNode(temp).trim();
+    // Process body recursively
+    return processNode(doc.body).trim();
   }
 
   /**

@@ -64,16 +64,33 @@
     button.title = tooltip;
 
     // Create button structure matching share button
-    button.innerHTML = `
-      <div class="flex items-center min-w-0 gap-two justify-center">
-        <div class="flex shrink-0 items-center justify-center size-4">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" color="currentColor" class="tabler-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2 M7 11l5 5l5 -5 M12 4l0 12"></path>
-          </svg>
-        </div>
-        <div class="relative truncate text-center px-1 leading-loose -mb-px" data-label="save">${text}</div>
-      </div>
-    `;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const outerDiv = document.createElement('div');
+    outerDiv.className = 'flex items-center min-w-0 gap-two justify-center';
+    const iconDiv = document.createElement('div');
+    iconDiv.className = 'flex shrink-0 items-center justify-center size-4';
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('color', 'currentColor');
+    svg.setAttribute('class', 'tabler-icon');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2 M7 11l5 5l5 -5 M12 4l0 12');
+    svg.appendChild(path);
+    iconDiv.appendChild(svg);
+    const textDiv = document.createElement('div');
+    textDiv.className = 'relative truncate text-center px-1 leading-loose -mb-px';
+    textDiv.setAttribute('data-label', 'save');
+    textDiv.textContent = text;
+    outerDiv.append(iconDiv, textDiv);
+    button.appendChild(outerDiv);
 
     button.addEventListener('click', handleSaveClick);
     return button;

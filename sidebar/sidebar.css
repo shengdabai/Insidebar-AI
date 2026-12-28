@@ -4,65 +4,36 @@
   box-sizing: border-box;
 }
 
-/* Material Symbols Icon Utilities */
+/* Inline SVG Icon Utilities (offline, no external font requests) */
 .material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 20px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: 'liga';
-  transition: font-variation-settings 0.2s ease;
-  /* Default variable axes */
-  font-variation-settings:
-    'FILL' 0,
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
+  line-height: 1.35;
+  vertical-align: middle;
+  transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Theme-aware gradient adjustment for Material Symbols */
-[data-theme="light"] .material-symbols-outlined,
-body:not([data-theme]) .material-symbols-outlined {
-  font-variation-settings:
-    'FILL' 0,
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
-}
-
-[data-theme="dark"] .material-symbols-outlined {
-  font-variation-settings:
-    'FILL' 0,
-    'wght' 400,
-    'GRAD' -25,
-    'opsz' 24;
+.material-symbols-outlined svg {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex-shrink: 0;
 }
 
 /* Filled state for icons (e.g., filled star for favorites) */
-.material-symbols-outlined.filled {
-  font-variation-settings:
-    'FILL' 1,
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
+.material-symbols-outlined.filled svg {
+  fill: currentColor;
 }
 
-[data-theme="dark"] .material-symbols-outlined.filled {
-  font-variation-settings:
-    'FILL' 1,
-    'wght' 400,
-    'GRAD' -25,
-    'opsz' 24;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
 }
 
 body {
@@ -1602,7 +1573,10 @@ body {
   background: none;
   border: none;
   font-size: 18px;
-  line-height: 1;
+  line-height: 1.35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: #1565c0;
   cursor: pointer;
   padding: 0;
@@ -1832,7 +1806,7 @@ body {
 a.conversation-item-link {
   text-decoration: none;
   color: inherit;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a.conversation-item-link:hover {
@@ -1845,7 +1819,7 @@ a.conversation-item-link:hover {
 a.conversation-link {
   color: #1976d2;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 a.conversation-link:hover {
@@ -2214,4 +2188,15 @@ a.conversation-link:hover {
 [data-theme="dark"] .conversation-tag {
   background: #4a3a00;
   color: #fbc02d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

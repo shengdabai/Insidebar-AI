@@ -265,60 +265,82 @@
       ? new Date(existingConversation.timestamp).toLocaleString()
       : 'Unknown date';
 
-    modal.innerHTML = `
-      <div style="
-        background: white;
-        color: #333;
-        border-radius: 12px;
-        padding: 24px;
-        max-width: 480px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      ">
-        <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 600;">
-          ${chrome.i18n.getMessage('dlgDuplicateTitle')}
-        </h3>
-        <p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.5;">
-          ${chrome.i18n.getMessage('dlgDuplicateDesc')}
-        </p>
-        <p style="margin: 0 0 16px 0; font-size: 13px; color: #666; font-weight: 500;">
-          "<span data-duplicate-title></span>"<br>
-          <span style="font-size: 12px;">${chrome.i18n.getMessage('dlgDuplicateSaved', [existingDate])}</span>
-        </p>
-        <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.5;">
-          ${chrome.i18n.getMessage('dlgDuplicateQuestion')}
-        </p>
-        <div style="display: flex; gap: 12px;">
-          <button id="insidebar-dup-cancel" style="
-            flex: 1;
-            padding: 10px 16px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            background: white;
-            color: #333;
-            font-size: 14px;
-            cursor: pointer;
-            font-weight: 500;
-          ">
-            ${chrome.i18n.getMessage('btnCancel')}
-          </button>
-          <button id="insidebar-dup-overwrite" style="
-            flex: 1;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #f59e0b;
-            color: white;
-            font-size: 14px;
-            cursor: pointer;
-            font-weight: 500;
-          ">
-            ${chrome.i18n.getMessage('btnOverwrite')}
-          </button>
-        </div>
-      </div>
+    const dialog = document.createElement('div');
+    dialog.style.cssText = `
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 480px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     `;
 
-    modal.querySelector('[data-duplicate-title]').textContent = title;
+    const heading = document.createElement('h3');
+    heading.style.cssText = 'margin: 0 0 16px 0; font-size: 18px; font-weight: 600;';
+    heading.textContent = chrome.i18n.getMessage('dlgDuplicateTitle');
+
+    const descP = document.createElement('p');
+    descP.style.cssText = 'margin: 0 0 8px 0; font-size: 14px; line-height: 1.5;';
+    descP.textContent = chrome.i18n.getMessage('dlgDuplicateDesc');
+
+    const infoP = document.createElement('p');
+    infoP.style.cssText = 'margin: 0 0 16px 0; font-size: 13px; color: #666; font-weight: 500;';
+    const titleSpan = document.createElement('span');
+    titleSpan.setAttribute('data-duplicate-title', '');
+    titleSpan.textContent = title;
+    const savedSpan = document.createElement('span');
+    savedSpan.style.fontSize = '12px';
+    savedSpan.textContent = chrome.i18n.getMessage('dlgDuplicateSaved', [existingDate]);
+    infoP.append(
+      document.createTextNode('"'),
+      titleSpan,
+      document.createTextNode('"'),
+      document.createElement('br'),
+      savedSpan
+    );
+
+    const questionP = document.createElement('p');
+    questionP.style.cssText = 'margin: 0 0 20px 0; font-size: 14px; line-height: 1.5;';
+    questionP.textContent = chrome.i18n.getMessage('dlgDuplicateQuestion');
+
+    const btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display: flex; gap: 12px;';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.id = 'insidebar-dup-cancel';
+    cancelBtn.type = 'button';
+    cancelBtn.style.cssText = `
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: white;
+      color: #333;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+    `;
+    cancelBtn.textContent = chrome.i18n.getMessage('btnCancel');
+
+    const overwriteBtn = document.createElement('button');
+    overwriteBtn.id = 'insidebar-dup-overwrite';
+    overwriteBtn.type = 'button';
+    overwriteBtn.style.cssText = `
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #f59e0b;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+    `;
+    overwriteBtn.textContent = chrome.i18n.getMessage('btnOverwrite');
+
+    btnRow.append(cancelBtn, overwriteBtn);
+    dialog.append(heading, descP, infoP, questionP, btnRow);
+    modal.appendChild(dialog);
     document.body.appendChild(modal);
 
     // Add event listeners
@@ -327,8 +349,8 @@
       resolve(choice);
     };
 
-    modal.querySelector('#insidebar-dup-cancel').addEventListener('click', () => cleanup('cancel'));
-    modal.querySelector('#insidebar-dup-overwrite').addEventListener('click', () => cleanup('overwrite'));
+    cancelBtn.addEventListener('click', () => cleanup('cancel'));
+    overwriteBtn.addEventListener('click', () => cleanup('overwrite'));
 
     // Close on outside click (same as cancel)
     modal.addEventListener('click', (e) => {
@@ -369,7 +391,7 @@
     line-height: 1.5;
     opacity: 0;
     transform: translateX(100%);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   `;
   notification.textContent = message;
 
@@ -402,6 +424,7 @@
    */
   window.ConversationExtractorUtils.setupKeyboardShortcut = function(callback, shouldEnable = null) {
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') {
       e.preventDefault();
 
