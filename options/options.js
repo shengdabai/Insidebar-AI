@@ -20,6 +20,7 @@ import {
   checkForUpdates
 } from '../modules/version-checker.js';
 import { t, translatePage, getCurrentLanguage, initializeLanguage } from '../modules/i18n.js';
+import { sanitizeToFragment } from '../modules/html-utils.js';
 const DEFAULT_ENABLED_PROVIDERS = ['chatgpt', 'claude', 'gemini', 'google', 'grok', 'deepseek', 'copilot'];
 
 // Helper function to get browser's current language in our supported format
@@ -58,7 +59,7 @@ function openShortcutSettings(browserOverride) {
     chrome.tabs.create({ url });
   } catch (error) {
     // Fallback to window.open if chrome.tabs unavailable
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -218,29 +219,59 @@ async function renderProviderList() {
   const settings = await getSettings();
   const enabledProviders = getEnabledProvidersOrDefault(settings);
   const listContainer = document.getElementById('provider-list');
+  const fragment = document.createDocumentFragment();
 
-  listContainer.innerHTML = PROVIDERS.map(provider => {
+  PROVIDERS.forEach(provider => {
     const isEnabled = enabledProviders.includes(provider.id);
-    return `
-      <div class="provider-item">
-        <div class="provider-info">
-          <div class="provider-icon">
-            <img src="${provider.icon}" alt="${provider.name}" width="24" height="24"
-                 onerror="this.style.display='none'" />
-          </div>
-          <span class="provider-name">${provider.name}</span>
-        </div>
-        <div class="toggle-switch ${isEnabled ? 'active' : ''}" data-provider-id="${provider.id}"></div>
-      </div>
-    `;
-  }).join('');
 
-  // Add click listeners to toggles
-  listContainer.querySelectorAll('.toggle-switch').forEach(toggle => {
-    toggle.addEventListener('click', async () => {
-      await toggleProvider(toggle.dataset.providerId);
+    const item = document.createElement('div');
+    item.className = 'provider-item';
+
+    const info = document.createElement('div');
+    info.className = 'provider-info';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'provider-icon';
+
+    const img = document.createElement('img');
+    img.src = provider.icon;
+    img.alt = provider.name;
+    img.width = 24;
+    img.height = 24;
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
     });
+    iconWrap.appendChild(img);
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'provider-name';
+    nameSpan.textContent = provider.name;
+
+    info.append(iconWrap, nameSpan);
+
+    const toggle = document.createElement('div');
+    toggle.className = `toggle-switch${isEnabled ? ' active' : ''}`;
+    toggle.dataset.providerId = provider.id;
+    toggle.setAttribute('role', 'switch');
+    toggle.setAttribute('tabindex', '0');
+    toggle.setAttribute('aria-checked', String(isEnabled));
+    toggle.setAttribute('aria-label', provider.name);
+    toggle.addEventListener('click', async () => {
+      await toggleProvider(provider.id);
+    });
+    toggle.addEventListener('keydown', async (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        await toggleProvider(provider.id);
+      }
+    });
+
+    item.append(info, toggle);
+    fragment.appendChild(item);
   });
+
+  listContainer.replaceChildren(fragment);
 }
 
 // Update the default provider dropdown to show only enabled providers
@@ -251,7 +282,7 @@ async function updateDefaultProviderDropdown() {
   const currentDefault = settings.defaultProvider || 'chatgpt';
 
   // Clear existing options
-  dropdown.innerHTML = '';
+  dropdown.replaceChildren();
 
   // Populate with enabled providers only
   enabledProviders.forEach(providerId => {
@@ -978,7 +1009,8 @@ async function performVersionCheck() {
       const date = new Date(result.latestDate).toLocaleDateString();
       const current = result.currentHash;
       const message = result.latestMessage.split('\n')[0];
-      statusDiv.innerHTML = t('msgUpdateStatusAvailable', [latest, date, current, message], { escapeSubstitutions: true });
+      const updateHtml = t('msgUpdateStatusAvailable', [latest, date, current, message], { escapeSubstitutions: true });
+      statusDiv.replaceChildren(sanitizeToFragment(updateHtml));
       statusDiv.className = 'update-status update-available';
       statusDiv.style.display = 'block';
       showStatus('success', t('msgUpdateAvailable'));

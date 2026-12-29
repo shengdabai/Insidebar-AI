@@ -181,6 +181,19 @@
   // Save Button Creation & Insertion
   // ==========================================
 
+  function createCopilotSaveSvg(className) {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('class', className);
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M13.75,3.00011 C13.3358,3.00011 13.0001,3.33596 13,3.75011 C13,4.16432 13.3358,4.50011 13.75,4.50011 L17.25,4.50011 C18.49259,4.50011 19.49992,5.50753 19.5,6.75011 L19.5,17.2501 L19.48828,17.4806 C19.37286,18.6149 18.41483,19.50011 17.25,19.50011 L6.75,19.50011 C5.5074,19.50011 4.5,18.4927 4.5,17.2501 L4.5,15.2501 C4.4999,14.836 4.1642,14.50011 3.75,14.50011 C3.3358,14.50011 3,14.836 3,15.2501 L3,17.2501 C3,19.3212 4.6789,21.00011 6.75,21.00011 L17.25,21.00011 C19.25622,21.00011 20.89449,19.4247 20.99512,17.4435 L21,17.2501 L21,6.75011 C21,4.6791 19.32102,3.00011 17.25,3.00011 L13.75,3.00011 Z M16.7820044,9.9365879 C16.9043344,10.2026879 16.8602444,10.5159879 16.6697044,10.7383879 L10.6697044,17.7383879 C10.5322444,17.8986879 10.3329144,17.9938879 10.1218544,18.0000879 C9.91087436,18.0060879 9.70686436,17.9224879 9.56032436,17.7705879 L2.81037436,10.7705879 C2.60167436,10.5540879 2.54247436,10.2338879 2.65997436,9.9570879 C2.77757436,9.6802879 3.04947436,9.5000879 3.35037436,9.5000879 L6.32597436,9.5000879 C6.26237436,8.4857879 6.05317436,7.5295879 5.55737436,6.5605879 C4.97597436,5.4241879 3.97587436,4.2165079 2.25467436,2.8711779 L1.90017436,2.5996979 C1.64217436,2.4059679 1.53637436,2.0689179 1.63847436,1.7627879 C1.74057436,1.4565479 2.02757436,1.2500879 2.35037436,1.2500879 C5.20767436,1.2500879 7.93947436,1.9366779 9.97829436,3.4180579 C11.8715944,4.7938879 13.1249344,6.8288879 13.3220444,9.5000879 L16.1003644,9.5000879 L16.2087644,9.5078879 C16.4575144,9.5441879 16.6749444,9.7037879 16.7820044,9.9365879 Z M12.64609,10.788175 C12.23188,10.788175 11.89609,10.452375 11.89609,10.038175 C11.89609,7.481475 10.82612,5.643175 9.14316,4.420015 C7.935,3.542045 6.386,2.966115 4.65,2.703215 C5.6974,3.703515 6.4351,4.680155 6.9391,5.665175 C7.6979,7.148275 7.8961,8.589175 7.8961,10.038175 C7.8961,10.237075 7.817,10.427775 7.6764,10.568475 C7.5357,10.709075 7.345,10.788175 7.1461,10.788175 L5.1617,10.788175 L10.11387,15.922975 L14.51621,10.788175 L12.64609,10.788175 Z');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function createSaveButton(shareButton) {
     const { text, tooltip } = window.LanguageDetector.getSaveButtonText(SHARE_BUTTON_SELECTOR);
 
@@ -195,21 +208,15 @@
       button.className = 'relative flex items-center text-foreground-800 fill-foreground-800 active:text-foreground-600 active:fill-foreground-600 dark:active:text-foreground-650 dark:active:fill-foreground-650 bg-transparent safe-hover:bg-black/5 active:bg-black/3 dark:safe-hover:bg-black/30 dark:active:bg-black/20 text-sm justify-start min-h-9 min-w-9 px-2.5 py-1 gap-x-1.5 rounded-xl after:rounded-xl after:absolute after:inset-0 after:pointer-events-none after:border after:border-transparent after:contrast-more:border-2 outline-2 outline-offset-1 focus-visible:z-[1] focus-visible:outline focus-visible:outline-stroke-900';
       button.setAttribute('aria-label', text);
       button.title = `${text} conversation`;
-      button.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="me-1 size-4">
-          <path d="M13.75,3.00011 C13.3358,3.00011 13.0001,3.33596 13,3.75011 C13,4.16432 13.3358,4.50011 13.75,4.50011 L17.25,4.50011 C18.49259,4.50011 19.49992,5.50753 19.5,6.75011 L19.5,17.2501 L19.48828,17.4806 C19.37286,18.6149 18.41483,19.50011 17.25,19.50011 L6.75,19.50011 C5.5074,19.50011 4.5,18.4927 4.5,17.2501 L4.5,15.2501 C4.4999,14.836 4.1642,14.50011 3.75,14.50011 C3.3358,14.50011 3,14.836 3,15.2501 L3,17.2501 C3,19.3212 4.6789,21.00011 6.75,21.00011 L17.25,21.00011 C19.25622,21.00011 20.89449,19.4247 20.99512,17.4435 L21,17.2501 L21,6.75011 C21,4.6791 19.32102,3.00011 17.25,3.00011 L13.75,3.00011 Z M16.7820044,9.9365879 C16.9043344,10.2026879 16.8602444,10.5159879 16.6697044,10.7383879 L10.6697044,17.7383879 C10.5322444,17.8986879 10.3329144,17.9938879 10.1218544,18.0000879 C9.91087436,18.0060879 9.70686436,17.9224879 9.56032436,17.7705879 L2.81037436,10.7705879 C2.60167436,10.5540879 2.54247436,10.2338879 2.65997436,9.9570879 C2.77757436,9.6802879 3.04947436,9.5000879 3.35037436,9.5000879 L6.32597436,9.5000879 C6.26237436,8.4857879 6.05317436,7.5295879 5.55737436,6.5605879 C4.97597436,5.4241879 3.97587436,4.2165079 2.25467436,2.8711779 L1.90017436,2.5996979 C1.64217436,2.4059679 1.53637436,2.0689179 1.63847436,1.7627879 C1.74057436,1.4565479 2.02757436,1.2500879 2.35037436,1.2500879 C5.20767436,1.2500879 7.93947436,1.9366779 9.97829436,3.4180579 C11.8715944,4.7938879 13.1249344,6.8288879 13.3220444,9.5000879 L16.1003644,9.5000879 L16.2087644,9.5078879 C16.4575144,9.5441879 16.6749444,9.7037879 16.7820044,9.9365879 Z M12.64609,10.788175 C12.23188,10.788175 11.89609,10.452375 11.89609,10.038175 C11.89609,7.481475 10.82612,5.643175 9.14316,4.420015 C7.935,3.542045 6.386,2.966115 4.65,2.703215 C5.6974,3.703515 6.4351,4.680155 6.9391,5.665175 C7.6979,7.148275 7.8961,8.589175 7.8961,10.038175 C7.8961,10.237075 7.817,10.427775 7.6764,10.568475 C7.5357,10.709075 7.345,10.788175 7.1461,10.788175 L5.1617,10.788175 L10.11387,15.922975 L14.51621,10.788175 L12.64609,10.788175 Z"></path>
-        </svg>${text}
-      `;
+      button.append(createCopilotSaveSvg('me-1 size-4'), document.createTextNode(text));
     } else {
       button.className = 'relative flex items-center text-foreground-800 fill-foreground-800 active:text-foreground-600 active:fill-foreground-600 dark:active:text-foreground-650 dark:active:fill-foreground-650 bg-transparent safe-hover:bg-black/5 active:bg-black/3 dark:safe-hover:bg-white/8 dark:active:bg-white/5 text-sm justify-center min-h-9 min-w-9 py-1 gap-x-1.5 rounded-xl after:rounded-xl after:absolute after:inset-0 after:pointer-events-none after:border after:border-transparent after:contrast-more:border-2 outline-2 outline-offset-1 focus-visible:z-[1] focus-visible:outline focus-visible:outline-stroke-900 shrink-0 px-1';
       button.setAttribute('aria-label', text);
       button.title = text;
-      button.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="size-5">
-          <path d="M13.75,3.00011 C13.3358,3.00011 13.0001,3.33596 13,3.75011 C13,4.16432 13.3358,4.50011 13.75,4.50011 L17.25,4.50011 C18.49259,4.50011 19.49992,5.50753 19.5,6.75011 L19.5,17.2501 L19.48828,17.4806 C19.37286,18.6149 18.41483,19.50011 17.25,19.50011 L6.75,19.50011 C5.5074,19.50011 4.5,18.4927 4.5,17.2501 L4.5,15.2501 C4.4999,14.836 4.1642,14.50011 3.75,14.50011 C3.3358,14.50011 3,14.836 3,15.2501 L3,17.2501 C3,19.3212 4.6789,21.00011 6.75,21.00011 L17.25,21.00011 C19.25622,21.00011 20.89449,19.4247 20.99512,17.4435 L21,17.2501 L21,6.75011 C21,4.6791 19.32102,3.00011 17.25,3.00011 L13.75,3.00011 Z M16.7820044,9.9365879 C16.9043344,10.2026879 16.8602444,10.5159879 16.6697044,10.7383879 L10.6697044,17.7383879 C10.5322444,17.8986879 10.3329144,17.9938879 10.1218544,18.0000879 C9.91087436,18.0060879 9.70686436,17.9224879 9.56032436,17.7705879 L2.81037436,10.7705879 C2.60167436,10.5540879 2.54247436,10.2338879 2.65997436,9.9570879 C2.77757436,9.6802879 3.04947436,9.5000879 3.35037436,9.5000879 L6.32597436,9.5000879 C6.26237436,8.4857879 6.05317436,7.5295879 5.55737436,6.5605879 C4.97597436,5.4241879 3.97587436,4.2165079 2.25467436,2.8711779 L1.90017436,2.5996979 C1.64217436,2.4059679 1.53637436,2.0689179 1.63847436,1.7627879 C1.74057436,1.4565479 2.02757436,1.2500879 2.35037436,1.2500879 C5.20767436,1.2500879 7.93947436,1.9366779 9.97829436,3.4180579 C11.8715944,4.7938879 13.1249344,6.8288879 13.3220444,9.5000879 L16.1003644,9.5000879 L16.2087644,9.5078879 C16.4575144,9.5441879 16.6749444,9.7037879 16.7820044,9.9365879 Z M12.64609,10.788175 C12.23188,10.788175 11.89609,10.452375 11.89609,10.038175 C11.89609,7.481475 10.82612,5.643175 9.14316,4.420015 C7.935,3.542045 6.386,2.966115 4.65,2.703215 C5.6974,3.703515 6.4351,4.680155 6.9391,5.665175 C7.6979,7.148275 7.8961,8.589175 7.8961,10.038175 C7.8961,10.237075 7.817,10.427775 7.6764,10.568475 C7.5357,10.709075 7.345,10.788175 7.1461,10.788175 L5.1617,10.788175 L10.11387,15.922975 L14.51621,10.788175 L12.64609,10.788175 Z"></path>
-        </svg>
-        <span class="mx-1.5 hidden sm:inline">${text}</span>
-      `;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'mx-1.5 hidden sm:inline';
+      labelSpan.textContent = text;
+      button.append(createCopilotSaveSvg('size-5'), labelSpan);
     }
 
     button.addEventListener('click', handleSaveClick);
@@ -589,8 +596,17 @@
     }
 
     saveButton.disabled = true;
-    const originalHTML = saveButton.innerHTML;
-    saveButton.innerHTML = '<div class="flex items-center gap-2"><span>Saving...</span></div>';
+    const originalChildren = Array.from(saveButton.childNodes).map(node => node.cloneNode(true));
+    const restoreButtonContent = () => {
+      saveButton.disabled = false;
+      saveButton.replaceChildren(...originalChildren.map(node => node.cloneNode(true)));
+    };
+    const savingDiv = document.createElement('div');
+    savingDiv.className = 'flex items-center gap-2';
+    const savingSpan = document.createElement('span');
+    savingSpan.textContent = 'Saving...';
+    savingDiv.appendChild(savingSpan);
+    saveButton.replaceChildren(savingDiv);
 
     try {
       const conversation = extractConversation();
@@ -605,8 +621,7 @@
         const newContent = (conversation.content || '').trim();
 
         if (existingContent === newContent) {
-          saveButton.disabled = false;
-          saveButton.innerHTML = originalHTML;
+          restoreButtonContent();
           return;
         }
 
@@ -625,8 +640,7 @@
           } else {
             showNotification('Failed to save: ' + errorMsg, 'error');
           }
-          saveButton.disabled = false;
-          saveButton.innerHTML = originalHTML;
+          restoreButtonContent();
           return;
         }
 
@@ -637,15 +651,13 @@
           showNotification('Failed to save: ' + errorMsg, 'error');
         }
 
-        saveButton.disabled = false;
-        saveButton.innerHTML = originalHTML;
+        restoreButtonContent();
       });
     } catch (error) {
       console.error('[Copilot Extractor] Error during extraction:', error);
       showNotification('Failed to extract conversation: ' + error.message, 'error');
 
-      saveButton.disabled = false;
-      saveButton.innerHTML = originalHTML;
+      restoreButtonContent();
     }
   }
 

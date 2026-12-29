@@ -36,7 +36,13 @@
 
   opacity: 0;
   transform: translateX(400px);
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insidebar-notification {
+    transition: none;
+  }
 }
 
 .insidebar-notification.show {

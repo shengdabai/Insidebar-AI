@@ -58,7 +58,7 @@ function findSendButton(activeElement, isEditingLexical) {
 function handleEnterSwap(event) {
   // Only handle trusted Enter key events
   // Skip if IME composition is in progress (e.g., Chinese/Japanese input method)
-  if (!event.isTrusted || event.code !== "Enter" || event.isComposing) {
+  if (!event.isTrusted || event.code !== "Enter" || event.isComposing || event.keyCode === 229) {
     return;
   }
 

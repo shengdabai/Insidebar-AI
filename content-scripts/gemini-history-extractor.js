@@ -66,14 +66,20 @@
     button.title = tooltip;
 
     // Create button structure matching Gemini's referral button
-    button.innerHTML = `
-      <span class="mat-mdc-button-persistent-ripple mdc-button__ripple"></span>
-      <span class="mdc-button__label">
-        <span data-test-id="save-label" class="gds-label-m">${text}</span>
-      </span>
-      <span class="mat-focus-indicator"></span>
-      <span class="mat-mdc-button-touch-target"></span>
-    `;
+    const ripple = document.createElement('span');
+    ripple.className = 'mat-mdc-button-persistent-ripple mdc-button__ripple';
+    const labelWrap = document.createElement('span');
+    labelWrap.className = 'mdc-button__label';
+    const labelSpan = document.createElement('span');
+    labelSpan.setAttribute('data-test-id', 'save-label');
+    labelSpan.className = 'gds-label-m';
+    labelSpan.textContent = text;
+    labelWrap.appendChild(labelSpan);
+    const focusInd = document.createElement('span');
+    focusInd.className = 'mat-focus-indicator';
+    const touchTarget = document.createElement('span');
+    touchTarget.className = 'mat-mdc-button-touch-target';
+    button.append(ripple, labelWrap, focusInd, touchTarget);
 
     button.addEventListener('click', handleSaveClick);
     return button;
